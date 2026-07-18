@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#050505">
-<title>REPS — Liegestütz-Zähler</title>
+<title>REPS — Trainingszähler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
     --muted-2:#4d4d52;
     --white:#f5f4f0;
     --glow: rgba(245,244,240,0.14);
+    --danger:#e0605a;
   }
   *{
     box-sizing:border-box;
@@ -37,19 +38,17 @@
     height:100%;
     overflow:hidden;
     overscroll-behavior:none;
-    touch-action:pan-x pan-y;
   }
   body{
     margin:0;
     background:var(--bg);
-    background-image:radial-gradient(circle at 50% -10%, rgba(255,255,255,0.055), transparent 55%);
+    background-image:radial-gradient(circle at 50% -10%, rgba(255,255,255,0.05), transparent 55%);
     height:100vh;
     height:100dvh;
     font-family:'Manrope',sans-serif;
     color:var(--text);
     overflow:hidden;
     overscroll-behavior:none;
-    touch-action:none;
   }
 
   .app{
@@ -62,14 +61,13 @@
     display:flex;
     flex-direction:column;
     overflow:hidden;
-    touch-action:none;
   }
 
   .screen{
     flex:1;
     display:flex;
     flex-direction:column;
-    padding:calc(22px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));
+    padding:calc(20px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));
     position:relative;
     z-index:1;
     overflow:hidden;
@@ -77,15 +75,15 @@
   }
 
   @keyframes riseIn{
-    from{ opacity:0; transform:translateY(10px); }
+    from{ opacity:0; transform:translateY(8px); }
     to{ opacity:1; transform:translateY(0); }
   }
-  .rise{ animation:riseIn .55s cubic-bezier(.2,.8,.2,1) both; }
-  .rise.d1{ animation-delay:.03s; }
-  .rise.d2{ animation-delay:.09s; }
-  .rise.d3{ animation-delay:.15s; }
-  .rise.d4{ animation-delay:.21s; }
-  .rise.d5{ animation-delay:.27s; }
+  .rise{ animation:riseIn .5s cubic-bezier(.2,.8,.2,1) both; }
+  .rise.d1{ animation-delay:.02s; }
+  .rise.d2{ animation-delay:.06s; }
+  .rise.d3{ animation-delay:.1s; }
+  .rise.d4{ animation-delay:.14s; }
+  .rise.d5{ animation-delay:.18s; }
 
   /* ---------- top bar ---------- */
   .topbar{
@@ -113,35 +111,6 @@
     letter-spacing:-0.3px;
   }
 
-  .icon-row{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    flex-shrink:0;
-  }
-
-  .streakbadge{
-    display:flex;
-    align-items:center;
-    gap:5px;
-    background:var(--surface);
-    border:1px solid var(--line);
-    padding:7px 11px;
-    border-radius:100px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:12.5px;
-    font-weight:500;
-    transition:transform .25s, border-color .25s;
-  }
-  .streakbadge svg{ width:12px; height:12px; flex-shrink:0; color:var(--muted); }
-  .streakbadge .n{ color:var(--white); font-weight:700; }
-  .streakbadge.pulse{ animation:streakPulse .5s ease; }
-  @keyframes streakPulse{
-    0%{ transform:scale(1); border-color:var(--line); }
-    40%{ transform:scale(1.12); border-color:#4a4a50; }
-    100%{ transform:scale(1); border-color:var(--line); }
-  }
-
   .icon-btn{
     width:32px; height:32px;
     border-radius:50%;
@@ -150,13 +119,54 @@
     background:var(--surface);
     border:1px solid var(--line);
     flex-shrink:0;
-    transition:background .15s, color .15s, transform .15s;
+    transition:background .15s, color .15s, transform .1s;
   }
   .icon-btn svg{ width:15px; height:15px; }
   .icon-btn:active{ transform:scale(0.9); background:var(--surface-2); }
-  .icon-btn.is-off{ color:var(--muted-2); }
 
-  /* ---------- dial ---------- */
+  /* ---------- category tabs ---------- */
+  .cat-tabs{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .cat-tabs::-webkit-scrollbar{ display:none; }
+  .cat-tab{
+    flex-shrink:0;
+    padding:9px 15px;
+    border-radius:100px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:600;
+    white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s, transform .1s;
+  }
+  .cat-tab:active{ transform:scale(0.95); }
+  .cat-tab.active{
+    background:var(--white);
+    color:#0a0a0b;
+    border-color:var(--white);
+  }
+  .cat-tab-add{
+    flex-shrink:0;
+    width:32px; height:32px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:none;
+    border:1px dashed var(--line);
+    color:var(--muted);
+    transition:transform .1s, border-color .15s, color .15s;
+  }
+  .cat-tab-add:active{ transform:scale(0.9); }
+  .cat-tab-add svg{ width:14px; height:14px; }
+
+  /* ---------- pb & dial ---------- */
   .dial-wrap{
     display:flex;
     flex-direction:column;
@@ -165,21 +175,41 @@
     position:relative;
   }
 
+  .pb-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    margin-bottom:10px;
+  }
+  .pb-stat{ text-align:center; }
+  .pb-label{
+    font-size:9px;
+    letter-spacing:1px;
+    color:var(--muted-2);
+    font-weight:600;
+    text-transform:uppercase;
+    margin-bottom:3px;
+  }
+  .pb-value{
+    font-family:'JetBrains Mono', monospace;
+    font-size:18px;
+    font-weight:700;
+  }
+
   .dial{
     position:relative;
-    width:clamp(150px, 30vh, 224px);
-    height:clamp(150px, 30vh, 224px);
+    width:clamp(150px, 30vh, 220px);
+    height:clamp(150px, 30vh, 220px);
     border-radius:50%;
     display:flex;
     align-items:center;
     justify-content:center;
     background:radial-gradient(circle at 50% 38%, #19191c, #0c0c0d 74%);
     border:1px solid var(--line);
-    user-select:none;
     cursor:pointer;
-    transition:transform .1s ease, box-shadow .3s ease;
+    transition:box-shadow .3s ease;
   }
-  .dial:active{ transform:scale(0.955); }
   .dial.goal-hit{ box-shadow:0 0 0 1px var(--line), 0 0 40px 6px var(--glow); }
 
   .dial svg.rings{ position:absolute; top:0; left:0; width:100%; height:100%; transform:rotate(-90deg); }
@@ -189,10 +219,9 @@
     stroke:var(--white);
     stroke-width:2;
     stroke-linecap:round;
-    transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1);
+    transition:stroke-dashoffset .4s cubic-bezier(.2,.8,.2,1);
   }
 
-  /* ripple on tap */
   .ripple{
     position:absolute;
     inset:0;
@@ -202,543 +231,40 @@
     pointer-events:none;
   }
   .ripple.animate{
-    animation:rippleOut .6s cubic-bezier(.2,.7,.3,1) forwards;
+    animation:rippleOut .55s cubic-bezier(.2,.7,.3,1) forwards;
   }
   @keyframes rippleOut{
     0%{ transform:scale(0.9); opacity:0.6; }
-    100%{ transform:scale(1.28); opacity:0; }
+    100%{ transform:scale(1.26); opacity:0; }
   }
 
   .count-center{ text-align:center; overflow:hidden; }
   .count-roller{ display:inline-block; }
   .count{
     font-family:'JetBrains Mono', monospace;
-    font-size:clamp(38px, 8vh, 56px);
+    font-size:clamp(38px, 8vh, 54px);
     font-weight:500;
     letter-spacing:-1px;
     line-height:1;
     display:inline-block;
   }
-  .count.up{ animation:countUp .35s cubic-bezier(.2,.8,.2,1); }
-  .count.down{ animation:countDown .3s ease; }
+  .count.up{ animation:countUp .3s cubic-bezier(.2,.8,.2,1); }
+  .count.down{ animation:countDown .25s ease; }
   @keyframes countUp{
     0%{ transform:translateY(0); opacity:1; }
-    35%{ transform:translateY(-14px); opacity:0; }
-    36%{ transform:translateY(14px); }
+    35%{ transform:translateY(-12px); opacity:0; }
+    36%{ transform:translateY(12px); }
     100%{ transform:translateY(0); opacity:1; }
   }
-  @keyframes countDown{
-    0%{ transform:translateY(0); opacity:1; }
-    40%{ transform:translateY(8px); opacity:0.3; }
-    100%{ transform:translateY(0); opacity:1; }
-  }
-
-  .goal-label{
-    margin-top:6px;
-    font-size:11px;
-    color:var(--muted);
-    letter-spacing:1px;
-    font-family:'JetBrains Mono', monospace;
-    transition:color .3s;
-  }
-  .goal-label.hit{ color:var(--white); }
-
-  .tap-hint{
-    margin-top:16px;
-    font-size:11.5px;
-    color:var(--muted-2);
-    letter-spacing:.3px;
-    transition:opacity .3s;
-  }
-
-  .undo{
-    margin-top:10px;
-    background:none;
-    border:none;
-    color:var(--muted);
-    font-family:'Manrope',sans-serif;
-    font-size:12px;
-    font-weight:600;
-    text-decoration:underline;
-    text-underline-offset:3px;
-    padding:6px 10px;
-    opacity:0;
-    transform:translateY(-4px);
-    transition:opacity .2s, transform .2s;
-  }
-  .undo.show{ opacity:1; transform:translateY(0); }
-
-  /* ---------- sections ---------- */
-  .section-label{
-    font-size:10.5px;
-    letter-spacing:2px;
-    color:var(--muted);
-    font-weight:700;
-    text-transform:uppercase;
-    margin:2px 0 10px;
-  }
-
-  .segmented{
-    position:relative;
-    display:flex;
-    background:var(--surface);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:4px;
-    gap:4px;
-    margin-bottom:16px;
-  }
-  .segmented-highlight{
-    position:absolute;
-    top:4px; left:4px;
-    height:calc(100% - 8px);
-    width:0;
-    background:var(--white);
-    border-radius:10px;
-    transition:transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1);
-    z-index:0;
-  }
-  .seg{
-    position:relative;
-    z-index:1;
-    flex:1;
-    text-align:center;
-    padding:10px 0;
-    border-radius:10px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:14px;
-    font-weight:500;
-    color:var(--muted);
-    cursor:pointer;
-    transition:color .2s;
-  }
-  .seg.active{ color:#0a0a0b; font-weight:700; }
-  .seg.custom{ font-family:'Manrope',sans-serif; font-size:13px; }
-
-  .week{
-    display:flex;
-    justify-content:space-between;
-    margin-bottom:16px;
-  }
-  .day{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:8px;
-    flex:1;
-  }
-  .day .dow{
-    font-size:9.5px;
-    letter-spacing:1px;
-    color:var(--muted-2);
-    font-weight:600;
-  }
-  .dot{
-    width:26px; height:26px;
-    border-radius:50%;
-    border:1.5px solid var(--line);
-    display:flex; align-items:center; justify-content:center;
-    transition:background .3s, border-color .3s, transform .3s;
-  }
-  .dot.today{ border-color:var(--muted); }
-  .dot.partial{ background:var(--surface-2); }
-  .dot.done{ background:var(--white); border-color:var(--white); }
-  .dot.done.new{ animation:dotPop .4s cubic-bezier(.3,1.4,.4,1); }
-  @keyframes dotPop{
-    0%{ transform:scale(0.6); }
-    60%{ transform:scale(1.2); }
-    100%{ transform:scale(1); }
-  }
-  .dot-check{ width:10px; height:10px; color:#0a0a0b; }
-
-  .stats{
-    margin-top:auto;
-    display:flex;
-    border-top:1px solid var(--line-soft);
-    padding-top:12px;
-  }
-  .stat{ flex:1; text-align:center; }
-  .stat + .stat{ border-left:1px solid var(--line-soft); }
-  .stat .v{
-    font-family:'JetBrains Mono', monospace;
-    font-size:19px;
-    font-weight:600;
-  }
-  .stat .l{
-    font-size:9.5px;
-    letter-spacing:1.2px;
-    color:var(--muted);
-    text-transform:uppercase;
-    margin-top:4px;
-  }
-
-  /* ---------- confetti ---------- */
-  .confetti-layer{
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    z-index:15;
-    overflow:hidden;
-  }
-  .confetti-piece{
-    position:absolute;
-    width:6px; height:6px;
-    background:var(--white);
-    border-radius:1px;
-    left:50%; top:38%;
-  }
-
-  /* ---------- settings sheet ---------- */
-  .overlay{
-    position:fixed; inset:0;
-    background:rgba(3,3,4,0.72);
-    backdrop-filter:blur(3px);
-    opacity:0; pointer-events:none;
-    transition:opacity .25s;
-    z-index:20;
-    display:flex; align-items:flex-end;
-    justify-content:center;
-  }
-  .overlay.open{ opacity:1; pointer-events:auto; }
-  .sheet{
-    width:100%;
-    max-width:460px;
-    background:var(--surface);
-    border-top:1px solid var(--line);
-    border-radius:26px 26px 0 0;
-    padding:22px 26px calc(30px + env(safe-area-inset-bottom));
-    transform:translateY(100%);
-    transition:transform .3s cubic-bezier(.2,.8,.2,1);
-  }
-  .overlay.open .sheet{ transform:translateY(0); }
-  .sheet-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:18px;
-  }
-  .sheet h2{ font-size:15px; margin:0; font-weight:700; letter-spacing:.2px; }
-  .field{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 0;
-    border-bottom:1px solid var(--line-soft);
-    gap:12px;
-  }
-  .field label{ font-size:13.5px; color:var(--text); font-weight:500; }
-  .stepper{ display:flex; align-items:center; gap:14px; flex-shrink:0; }
-  .stepper button{
-    width:28px;height:28px;
-    border-radius:50%;
-    border:1px solid var(--line);
-    background:var(--surface-2);
-    color:var(--text);
-    font-size:15px;
-    display:flex;align-items:center;justify-content:center;
-    transition:transform .12s, background .12s;
-  }
-  .stepper button:active{ transform:scale(0.88); background:#26262a; }
-  .stepper span{
-    font-family:'JetBrains Mono', monospace;
-    font-size:15px;
-    min-width:30px;
-    text-align:center;
-  }
-  .reset-btn{
-    margin-top:20px;
-    width:100%;
-    padding:13px 0;
-    border-radius:12px;
-    border:1px solid var(--line);
-    background:none;
-    color:var(--muted);
-    font-family:'Manrope',sans-serif;
-    font-size:12.5px;
-    font-weight:600;
-    letter-spacing:.4px;
-    transition:background .15s, color .15s;
-  }
-  .reset-btn:active{ background:var(--surface-2); color:var(--text); }
-  .close-sheet{
-    display:block;
-    margin:18px auto 0;
-    color:var(--muted);
-    font-size:12.5px;
-    background:none;border:none;
-  }
-
-  /* toast */
-  .toast{
-    position:fixed;
-    left:50%;
-    bottom:28px;
-    transform:translate(-50%, 12px);
-    background:var(--surface-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    font-size:12.5px;
-    font-weight:600;
-    padding:11px 18px;
-    border-radius:100px;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .25s, transform .25s;
-    z-index:30;
-    white-space:nowrap;
-  }
-  .toast.show{ opacity:1; transform:translate(-50%, 0); }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ transition:none !important; animation:none !important; }
-  }
-</style>
-</head>
-<body>
-
-<div class="app">
-  <div class="screen">
-    <header class="topbar rise d1">
-      <div class="title-block">
-        <div class="eyebrow" id="dateLabel">MONTAG, 17. JULI</div>
-        <h1>Heute</h1>
-      </div>
-      <div class="icon-row">
-        <div class="streakbadge" id="streakBadge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3-2 4-2 7a4 4 0 008 0c0-1-.5-2-1-2.5.5 2-1 3-1 3-.3-2-2-3-2-5 0-1.2.7-1.8 1-2.5-2 0-3.5 1-3.5 3 0 1.5 1 2.5 1 4a3.5 3.5 0 01-7 0c0-3 2-4 2.5-5.5"/></svg>
-          <span class="n" id="streakN">0</span>
-        </div>
-        <button class="icon-btn" id="soundBtn" aria-label="Ton umschalten">
-          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 010 8"/><path d="M19 5a9 9 0 010 14"/></svg>
-          <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 9l5 5M22 9l-5 5"/></svg>
-        </button>
-        <button class="icon-btn" id="gearBtn" aria-label="Einstellungen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.6 1z"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="dial-wrap rise d2">
-      <div class="dial" id="dial">
-        <svg class="rings" width="224" height="224" viewBox="0 0 224 224">
-          <circle class="ring-track" cx="112" cy="112" r="104"></circle>
-          <circle class="ring-fill" id="ringFill" cx="112" cy="112" r="104" stroke-dasharray="653" stroke-dashoffset="653"></circle>
-        </svg>
-        <div class="count-center">
-          <div class="count-roller"><span class="count" id="countDisplay">0</span></div>
-          <div class="goal-label" id="goalLabel">VON 50</div>
-        </div>
-      </div>
-      <div class="tap-hint" id="tapHint">Tippen zum Zählen</div>
-      <button class="undo" id="undoBtn">Rückgängig</button>
-    </div>
-
-    <section class="rise d3">
-      <div class="section-label">Pro Tipp</div>
-      <div class="segmented" id="segmented">
-        <div class="segmented-highlight" id="segHighlight"></div>
-        <div class="seg" data-val="1">+1</div>
-        <div class="seg" data-val="5">+5</div>
-        <div class="seg" data-val="10">+10</div>
-        <div class="seg custom" data-val="custom" id="customSeg">✎</div>
-      </div>
-    </section>
-
-    <section class="rise d4">
-      <div class="section-label">Diese Woche</div>
-      <div class="week" id="week"></div>
-    </section>
-
-    <div class="stats rise d5">
-      <div class="stat">
-        <div class="v" id="totalStat">0</div>
-        <div class="l">Gesamt</div>
-      </div>
-      <div class="stat">
-        <div class="v" id="bestStat">0</div>
-        <div class="l">Bester Tag</div>
-      </div>
-      <div class="stat">
-        <div class="v" id="avgStat">0</div>
-        <div class="l">Ø / Tag</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="overlay">
-    <div class="sheet">
-      <div class="sheet-head"><h2>Einstellungen</h2></div>
-      <div class="field">
-        <label>Tagesziel</label>
-        <div class="stepper">
-          <button id="goalMinus">–</button>
-          <span id="goalVal">50</span>
-          <button id="goalPlus">+</button>
-        </div>
-      </div>
-      <div class="field" style="border-bottom:none;">
-        <label>Eigener Wert</label>
-        <div class="stepper">
-          <button id="customMinus">–</button>
-          <span id="customVal">10</span>
-          <button id="customPlus">+</button>
-        </div>
-      </div>
-      <button class="reset-btn" id="resetAll">Alle Daten zurücksetzen</button>
-      <button class="close-sheet" id="closeSheet">Schließen</button>
-    </div>
-  </div>
-
-  <div class="confetti-layer" id="confettiLayer"></div>
-  <div class="toast" id="toast"></div>
-</div>
-
-<script>
-(function(){
-  const KEY = 'reps_v1';
-  const today = () => {
-    const d = new Date();
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  };
-  const dayKeyFromDate = (d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-
-  let state = load();
-  function load(){
-    try{
-      const raw = localStorage.getItem(KEY);
-      if(raw){
-        const parsed = JSON.parse(raw);
-        if(parsed.soundOn === undefined) parsed.soundOn = true;
-        return parsed;
-      }
-    }catch(e){}
-    return { history:{}, goal:50, customStep:10, lastStep:5, soundOn:true };
-  }
-  function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-  }
-
-  const todayKey = today();
-  if(!state.history[todayKey]) state.history[todayKey] = 0;
-
-  let lastDelta = 0;
-  let prevStreak = null;
-  let goalHitToday = (state.history[todayKey] || 0) >= state.goal;
-
-  // ---------- audio ----------
-  let audioCtx = null;
-  function ensureAudio(){
-    if(!audioCtx){
-      try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
-    }
-    if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
-  }
-  function tone(freq, start, dur, type, gainPeak){
-    if(!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(gainPeak || 0.06, start + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(start);
-    osc.stop(start + dur + 0.02);
-  }
-  function tapSound(step){
-    if(!state.soundOn) return;
-    ensureAudio();
-    if(!audioCtx) return;
-    const t = audioCtx.currentTime;
-    const base = step >= 10 ? 520 : step >= 5 ? 460 : 400;
-    tone(base, t, 0.09, 'sine', 0.055);
-  }
-  function undoSound(){
-    if(!state.soundOn) return;
-    ensureAudio();
-    if(!audioCtx) return;
-    const t = audioCtx.currentTime;
-    tone(340, t, 0.1, 'sine', 0.05);
-    tone(250, t+0.05, 0.12, 'sine', 0.04);
-  }
-  function goalSound(){
-    if(!state.soundOn) return;
-    ensureAudio();
-    if(!audioCtx) return;
-    const t = audioCtx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f,i)=>{
-      tone(f, t + i*0.09, 0.22, 'sine', 0.07);
-    });
-  }
-  function clickSound(){
-    if(!state.soundOn) return;
-    ensureAudio();
-    if(!audioCtx) return;
-    tone(700, audioCtx.currentTime, 0.04, 'square', 0.02);
-  }
-
-  // ---------- DOM refs ----------
-  const countDisplay = document.getElementById('countDisplay');
-  const goalLabel = document.getElementById('goalLabel');
-  const ringFill = document.getElementById('ringFill');
-  const dial = document.getElementById('dial');
-  const undoBtn = document.getElementById('undoBtn');
-  const streakN = document.getElementById('streakN');
-  const streakBadge = document.getElementById('streakBadge');
-  const dateLabel = document.getElementById('dateLabel');
-  const segmented = document.getElementById('segmented');
-  const segHighlight = document.getElementById('segHighlight');
-  const customSeg = document.getElementById('customSeg');
-  const weekEl = document.getElementById('week');
-  const totalStat = document.getElementById('totalStat');
-  const bestStat = document.getElementById('bestStat');
-  const avgStat = document.getElementById('avgStat');
-  const gearBtn = document.getElementById('gearBtn');
-  const soundBtn = document.getElementById('soundBtn');
-  const soundIconOn = document.getElementById('soundIconOn');
-  const soundIconOff = document.getElementById('soundIconOff');
-  const overlay = document.getElementById('overlay');
-  const closeSheet = document.getElementById('closeSheet');
-  const resetAll = document.getElementById('resetAll');
-  const goalVal = document.getElementById('goalVal');
-  const customVal = document.getElementById('customVal');
-  const confettiLayer = document.getElementById('confettiLayer');
-  const toast = document.getElementById('toast');
-  const tapHint = document.getElementById('tapHint');
-
-  const RING_CIRC = 653;
-  let activeStep = state.lastStep || 5;
-
-  const WEEKDAYS = ['SO','MO','DI','MI','DO','FR','SA'];
-  const MONTHS = ['JANUAR','FEBRUAR','MÄRZ','APRIL','MAI','JUNI','JULI','AUGUST','SEPTEMBER','OKTOBER','NOVEMBER','DEZEMBER'];
-  const WEEKDAYS_FULL = ['SONNTAG','MONTAG','DIENSTAG','MITTWOCH','DONNERSTAG','FREITAG','SAMSTAG'];
-
-  let toastTimer = null;
-  function showToast(msg){
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=> toast.classList.remove('show'), 1800);
-  }
-
-  function renderDate(){
-    const d = new Date();
-    dateLabel.textContent = WEEKDAYS_FULL[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()];
-  }
-
-  function renderSoundIcon(){
-    soundIconOn.style.display = state.soundOn ? 'block' : 'none';
-    soundIconOff.style.display = state.soundOn ? 'none' : 'block';
-    soundBtn.classList.toggle('is-off', !state.soundOn);
-  }
-
-  function positionHighlight(){
+< truncated lines 259-934 >
+    const cat = activeCat();
     let target;
-    if([1,5,10].includes(activeStep)){
-      target = segmented.querySelector('.seg[data-val="'+activeStep+'"]');
+    if([1,5,10].includes(cat.lastStep)){
+      target = segmented.querySelector('.seg[data-val="'+cat.lastStep+'"]');
       customSeg.textContent = '✎';
     } else {
       target = customSeg;
-      customSeg.textContent = '+' + activeStep;
+      customSeg.textContent = '+' + cat.lastStep;
     }
     [...segmented.querySelectorAll('.seg')].forEach(s=>s.classList.remove('active'));
     target.classList.add('active');
@@ -747,12 +273,14 @@
   }
 
   function renderCount(direction){
-    const count = state.history[todayKey] || 0;
+    const cat = activeCat();
+    const count = cat.history[todayKey] || 0;
     countDisplay.textContent = count;
-    goalLabel.textContent = 'VON ' + state.goal;
-    const pct = Math.min(1, count / state.goal);
+    todayValue.textContent = count;
+    goalLabel.textContent = 'VON ' + cat.goal;
+    const pct = Math.min(1, count / cat.goal);
     ringFill.style.strokeDashoffset = RING_CIRC * (1 - pct);
-    const hit = count >= state.goal;
+    const hit = count >= cat.goal;
     goalLabel.classList.toggle('hit', hit);
     dial.classList.toggle('goal-hit', hit);
     tapHint.style.opacity = count > 0 ? '0.5' : '1';
@@ -769,16 +297,16 @@
     r.className = 'ripple';
     dial.appendChild(r);
     requestAnimationFrame(()=> r.classList.add('animate'));
-    setTimeout(()=> r.remove(), 650);
+    setTimeout(()=> r.remove(), 600);
   }
 
   function spawnConfetti(){
     const colors = ['#f5f4f0','#c9c9c6','#8a8a90'];
-    for(let i=0;i<26;i++){
+    for(let i=0;i<24;i++){
       const p = document.createElement('div');
       p.className = 'confetti-piece';
       const angle = Math.random() * Math.PI * 2;
-      const dist = 90 + Math.random() * 160;
+      const dist = 90 + Math.random() * 150;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist - 40;
       const rot = (Math.random()*720 - 360);
@@ -787,41 +315,12 @@
       p.animate([
         { transform:'translate(-50%,-50%) rotate(0deg)', opacity:1 },
         { transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)', opacity:0 }
-      ], { duration: 900 + Math.random()*500, easing:'cubic-bezier(.2,.7,.3,1)' }).onfinish = ()=> p.remove();
+      ], { duration: 850 + Math.random()*450, easing:'cubic-bezier(.2,.7,.3,1)' }).onfinish = ()=> p.remove();
     }
   }
 
-  function computeStreak(){
-    let streak = 0;
-    let d = new Date();
-    while(true){
-      const key = dayKeyFromDate(d);
-      const val = state.history[key];
-      if(val !== undefined && val >= state.goal){
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else if(key === todayKey && (val||0) < state.goal){
-        d.setDate(d.getDate() - 1);
-        continue;
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }
-
-  function renderStreak(){
-    const s = computeStreak();
-    streakN.textContent = s;
-    if(prevStreak !== null && s > prevStreak){
-      streakBadge.classList.remove('pulse');
-      void streakBadge.offsetWidth;
-      streakBadge.classList.add('pulse');
-    }
-    prevStreak = s;
-  }
-
-  function renderWeek(newlyDone){
+  function renderWeek(){
+    const cat = activeCat();
     weekEl.innerHTML = '';
     const d = new Date();
     const days = [];
@@ -832,7 +331,7 @@
     }
     days.forEach(dd=>{
       const key = dayKeyFromDate(dd);
-      const val = state.history[key] || 0;
+      const val = cat.history[key] || 0;
       const isToday = key === todayKey;
       const wrap = document.createElement('div');
       wrap.className = 'day';
@@ -840,8 +339,8 @@
       dow.className = 'dow';
       dow.textContent = WEEKDAYS[dd.getDay()];
       const dot = document.createElement('div');
-      const done = val >= state.goal;
-      dot.className = 'dot' + (isToday?' today':'') + (done?' done':(val>0?' partial':'')) + (isToday && done && newlyDone ? ' new' : '');
+      const done = val >= cat.goal;
+      dot.className = 'dot' + (isToday?' today':'') + (done?' done':(val>0?' partial':''));
       if(done){
         dot.innerHTML = '<svg class="dot-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
       }
@@ -852,9 +351,11 @@
   }
 
   function renderStats(){
-    const vals = Object.values(state.history);
+    const cat = activeCat();
+    const vals = Object.values(cat.history);
     const total = vals.reduce((a,b)=>a+b,0);
     const best = vals.length ? Math.max(...vals) : 0;
+    pbValue.textContent = cat.personalBest;
     const activeDays = vals.filter(v=>v>0).length;
     const avg = activeDays ? Math.round(total/activeDays) : 0;
     totalStat.textContent = total;
@@ -862,103 +363,120 @@
     avgStat.textContent = avg;
   }
 
-  function renderAll(direction, newlyDone){
+  function renderAll(direction, celebrate){
     renderDate();
+    renderTabs();
     renderCount(direction);
-    renderStreak();
-    renderWeek(newlyDone);
+    renderWeek();
     renderStats();
     positionHighlight();
-    renderSoundIcon();
+    if(celebrate){
+      setTimeout(()=> spawnConfetti(), 40);
+    }
   }
 
   dial.addEventListener('click', ()=>{
-    const before = state.history[todayKey] || 0;
-    const after = before + activeStep;
-    state.history[todayKey] = after;
-    lastDelta = activeStep;
-    state.lastStep = activeStep;
+    const cat = activeCat();
+    const before = cat.history[todayKey] || 0;
+    const after = before + cat.lastStep;
+    cat.history[todayKey] = after;
+    if(after > cat.personalBest) cat.personalBest = after;
+    lastDelta = cat.lastStep;
     save();
     spawnRipple();
-    const crossed = before < state.goal && after >= state.goal;
-    tapSound(activeStep);
+    const crossed = before < cat.goal && after >= cat.goal;
     renderAll('up', crossed);
-    if(crossed){
-      setTimeout(()=>{ spawnConfetti(); goalSound(); }, 60);
-    }
-    if(navigator.vibrate){ try{ navigator.vibrate(crossed ? [20,40,20] : 12); }catch(e){} }
+    if(navigator.vibrate){ try{ navigator.vibrate(crossed ? [20,40,20] : 10); }catch(e){} }
   });
 
   undoBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
     if(lastDelta > 0){
-      state.history[todayKey] = Math.max(0, (state.history[todayKey]||0) - lastDelta);
+      const cat = activeCat();
+      cat.history[todayKey] = Math.max(0, (cat.history[todayKey]||0) - lastDelta);
       lastDelta = 0;
       save();
-      undoSound();
       renderAll('down', false);
     }
   });
 
+  editCountBtn.addEventListener('click', ()=>{
+    const cat = activeCat();
+    editInput.value = cat.history[todayKey] || 0;
+    editModal.classList.add('open');
+    editInput.focus();
+  });
+
+  editSave.addEventListener('click', ()=>{
+    const cat = activeCat();
+    const val = Math.max(0, Math.min(999, parseInt(editInput.value, 10) || 0));
+    cat.history[todayKey] = val;
+    if(val > cat.personalBest) cat.personalBest = val;
+    lastDelta = 0;
+    save();
+    editModal.classList.remove('open');
+    renderAll(null, val >= cat.goal);
+    showToast('Gespeichert');
+  });
+  editCancel.addEventListener('click', ()=> editModal.classList.remove('open'));
+  editModal.addEventListener('click', (e)=>{ if(e.target === editModal) editModal.classList.remove('open'); });
+  editInput.addEventListener('keypress', (e)=>{ if(e.key === 'Enter'){ editSave.click(); } });
+
   segmented.addEventListener('click', (e)=>{
     const seg = e.target.closest('.seg');
     if(!seg) return;
+    const cat = activeCat();
     if(seg.dataset.val === 'custom'){
-      activeStep = state.customStep;
+      cat.lastStep = cat.customStep;
     } else {
-      activeStep = parseInt(seg.dataset.val, 10);
+      cat.lastStep = parseInt(seg.dataset.val, 10);
     }
-    state.lastStep = activeStep;
     save();
-    clickSound();
     positionHighlight();
   });
 
-  soundBtn.addEventListener('click', ()=>{
-    state.soundOn = !state.soundOn;
-    save();
-    renderSoundIcon();
-    if(state.soundOn){ ensureAudio(); clickSound(); }
-  });
-
   gearBtn.addEventListener('click', ()=>{
-    goalVal.textContent = state.goal;
-    customVal.textContent = state.customStep;
+    const cat = activeCat();
+    goalVal.textContent = cat.goal;
+    customVal.textContent = cat.customStep;
+    renderCatManageList();
     overlay.classList.add('open');
   });
   closeSheet.addEventListener('click', ()=> overlay.classList.remove('open'));
   overlay.addEventListener('click', (e)=>{ if(e.target === overlay) overlay.classList.remove('open'); });
 
   document.getElementById('goalMinus').addEventListener('click', ()=>{
-    state.goal = Math.max(5, state.goal - 5);
-    goalVal.textContent = state.goal;
-    clickSound();
+    const cat = activeCat();
+    cat.goal = Math.max(5, cat.goal - 5);
+    goalVal.textContent = cat.goal;
     save(); renderAll(null, false);
   });
   document.getElementById('goalPlus').addEventListener('click', ()=>{
-    state.goal = state.goal + 5;
-    goalVal.textContent = state.goal;
-    clickSound();
+    const cat = activeCat();
+    cat.goal = cat.goal + 5;
+    goalVal.textContent = cat.goal;
     save(); renderAll(null, false);
   });
   document.getElementById('customMinus').addEventListener('click', ()=>{
-    state.customStep = Math.max(1, state.customStep - 1);
-    customVal.textContent = state.customStep;
-    clickSound();
+    const cat = activeCat();
+    cat.customStep = Math.max(1, cat.customStep - 1);
+    customVal.textContent = cat.customStep;
     save();
   });
   document.getElementById('customPlus').addEventListener('click', ()=>{
-    state.customStep = state.customStep + 1;
-    customVal.textContent = state.customStep;
-    clickSound();
+    const cat = activeCat();
+    cat.customStep = cat.customStep + 1;
+    customVal.textContent = cat.customStep;
     save();
   });
 
-  resetAll.addEventListener('click', ()=>{
-    if(confirm('Wirklich alle Daten löschen? Das kann nicht rückgängig gemacht werden.')){
-      const soundPref = state.soundOn;
-      state = { history:{}, goal:50, customStep:10, lastStep:5, soundOn:soundPref };
-      state.history[todayKey] = 0;
+  resetCat.addEventListener('click', ()=>{
+    const cat = activeCat();
+    if(confirm('Alle Daten für "' + cat.name + '" zurücksetzen?')){
+      cat.history = {};
+      cat.personalBest = 0;
+      cat.history[todayKey] = 0;
+      lastDelta = 0;
       save();
       overlay.classList.remove('open');
       renderAll(null, false);
@@ -966,28 +484,32 @@
     }
   });
 
+  addCatSave.addEventListener('click', ()=>{
+    const name = addCatInput.value.trim();
+    if(!name){ addCatInput.focus(); return; }
+    const cat = defaultCategory(name, 30);
+    state.categories.push(cat);
+    state.activeId = cat.id;
+    save();
+    addCatModal.classList.remove('open');
+    renderAll(null, false);
+    showToast('Kategorie erstellt');
+  });
+  addCatCancel.addEventListener('click', ()=> addCatModal.classList.remove('open'));
+  addCatModal.addEventListener('click', (e)=>{ if(e.target === addCatModal) addCatModal.classList.remove('open'); });
+  addCatInput.addEventListener('keypress', (e)=>{ if(e.key === 'Enter'){ addCatSave.click(); } });
+
   window.addEventListener('resize', positionHighlight);
   setInterval(renderDate, 30000);
   renderAll(null, false);
 
-  // ---------- lock down zoom / scroll / gestures (app-like feel) ----------
+  // ---------- prevent pinch-zoom and context menu (rapid tapping stays unaffected) ----------
   document.addEventListener('gesturestart', (e)=> e.preventDefault());
   document.addEventListener('gesturechange', (e)=> e.preventDefault());
   document.addEventListener('gestureend', (e)=> e.preventDefault());
-
-  let lastTouchEnd = 0;
-  document.addEventListener('touchend', (e)=>{
-    const now = Date.now();
-    if(now - lastTouchEnd <= 350){ e.preventDefault(); }
-    lastTouchEnd = now;
-  }, { passive:false });
-
   document.addEventListener('touchmove', (e)=>{
     if(e.touches.length > 1){ e.preventDefault(); }
   }, { passive:false });
-
-  document.addEventListener('dblclick', (e)=> e.preventDefault());
-
   document.addEventListener('contextmenu', (e)=> e.preventDefault());
 })();
 </script>
